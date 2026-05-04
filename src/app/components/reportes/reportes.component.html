@@ -1,0 +1,144 @@
+<app-navbar />
+
+<main class="flex-1 lg:ml-64 pt-16 lg:pt-8 p-4 lg:p-8 min-h-screen bg-gray-50">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-xl lg:text-2xl font-bold text-gray-900">Reportes y Cierre de Caja</h1>
+  </div>
+
+  <div class="flex flex-wrap border-b-2 border-gray-200 mb-6">
+    <button class="px-4 sm:px-6 py-3 text-sm font-medium border-b-2 -mb-0.5 transition-colors"
+      [class]="activeTab() === 'ventas' ? 'text-blue-600 border-blue-600 font-semibold' : 'text-gray-500 border-transparent hover:text-blue-600'"
+      (click)="setActiveTab('ventas')">Ventas Diarias</button>
+    <button class="px-4 sm:px-6 py-3 text-sm font-medium border-b-2 -mb-0.5 transition-colors"
+      [class]="activeTab() === 'cierres' ? 'text-blue-600 border-blue-600 font-semibold' : 'text-gray-500 border-transparent hover:text-blue-600'"
+      (click)="setActiveTab('cierres')">Cierres de Caja</button>
+    <button class="px-4 sm:px-6 py-3 text-sm font-medium border-b-2 -mb-0.5 transition-colors"
+      [class]="activeTab() === 'resumen' ? 'text-blue-600 border-blue-600 font-semibold' : 'text-gray-500 border-transparent hover:text-blue-600'"
+      (click)="setActiveTab('resumen')">Resumen General</button>
+  </div>
+
+  @if (activeTab() === 'ventas') {
+    <div class="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Ventas Diarias</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm min-w-[600px]">
+          <thead><tr class="bg-gray-50"><th class="px-4 py-3 text-left font-semibold text-gray-600">Fecha</th><th class="px-4 py-3 text-left font-semibold text-gray-600">Total Ventas</th><th class="px-4 py-3 text-left font-semibold text-gray-600 hidden sm:table-cell">Pedidos</th><th class="px-4 py-3 text-left font-semibold text-gray-600 hidden sm:table-cell">Cancelados</th><th class="px-4 py-3 text-left font-semibold text-gray-600">Promedio</th><th class="px-4 py-3 text-left font-semibold text-gray-600 hidden md:table-cell">Plato Top</th></tr></thead>
+          <tbody>
+            @for (v of ventas; track v.id) {
+              <tr class="border-b border-gray-100 hover:bg-gray-50">
+                <td class="px-4 py-3">{{ v.fecha | date: 'dd/MM/yyyy' }}</td>
+                <td class="px-4 py-3 font-semibold text-green-600">{{ v.totalVentas | currency: 'USD' }}</td>
+                <td class="px-4 py-3 hidden sm:table-cell">{{ v.cantidadPedidos }}</td>
+                <td class="px-4 py-3 text-red-500 hidden sm:table-cell">{{ v.pedidosCancelados }}</td>
+                <td class="px-4 py-3">{{ v.promedioPorPedido | currency: 'USD' }}</td>
+                <td class="px-4 py-3 font-medium hidden md:table-cell">{{ v.platoMasVendido }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  } @else if (activeTab() === 'cierres') {
+    <div class="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-0 mb-4">
+        <h2 class="text-lg font-semibold text-gray-800">Cierres de Caja</h2>
+        <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition-colors w-full sm:w-auto" (click)="openCierreForm()">Cerrar Caja</button>
+      </div>
+      @if (cajaActual) {
+        <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg mb-4 text-sm">
+          <strong>Caja abierta</strong> - Responsable: {{ cajaActual.responsable }}
+        </div>
+      }
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm min-w-[700px]">
+          <thead><tr class="bg-gray-50"><th class="px-4 py-3 text-left font-semibold text-gray-600">Fecha</th><th class="px-4 py-3 text-left font-semibold text-gray-600 hidden sm:table-cell">Efectivo</th><th class="px-4 py-3 text-left font-semibold text-gray-600 hidden sm:table-cell">Tarjeta</th><th class="px-4 py-3 text-left font-semibold text-gray-600">Total</th><th class="px-4 py-3 text-left font-semibold text-gray-600 hidden md:table-cell">Gastos</th><th class="px-4 py-3 text-left font-semibold text-gray-600">Total Caja</th><th class="px-4 py-3 text-left font-semibold text-gray-600 hidden md:table-cell">Responsable</th><th class="px-4 py-3 text-left font-semibold text-gray-600">Estado</th></tr></thead>
+          <tbody>
+            @for (c of cierresCaja; track c.fecha) {
+              <tr class="border-b border-gray-100 hover:bg-gray-50">
+                <td class="px-4 py-3">{{ c.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td class="px-4 py-3 hidden sm:table-cell">{{ c.ventasEfectivo | currency: 'USD' }}</td>
+                <td class="px-4 py-3 hidden sm:table-cell">{{ c.ventasTarjeta | currency: 'USD' }}</td>
+                <td class="px-4 py-3 font-semibold">{{ c.ventasTotal | currency: 'USD' }}</td>
+                <td class="px-4 py-3 text-red-500 hidden md:table-cell">{{ c.gastos | currency: 'USD' }}</td>
+                <td class="px-4 py-3 font-bold">{{ c.totalCaja | currency: 'USD' }}</td>
+                <td class="px-4 py-3 hidden md:table-cell">{{ c.responsable }}</td>
+                <td class="px-4 py-3"><span class="inline-block px-2 py-1 text-xs font-semibold rounded-full capitalize" [class]="c.estado === 'abierto' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'">{{ c.estado }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  } @else {
+    <div class="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Resumen General</h2>
+      <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-end mb-6">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Fecha Inicio</label>
+          <input type="date" class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" [(ngModel)]="fechaInicio" name="fi" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Fecha Fin</label>
+          <input type="date" class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" [(ngModel)]="fechaFin" name="ff" />
+        </div>
+        <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition-colors w-full sm:w-auto" (click)="generarResumen()">Generar Reporte</button>
+      </div>
+
+      @if (resumen(); as r) {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 text-center">
+            <div class="text-3xl font-bold text-blue-600">{{ r.totalVentas | currency: 'USD' }}</div>
+            <div class="text-gray-500 text-sm mt-1">Total Ventas</div>
+          </div>
+          <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 text-center">
+            <div class="text-3xl font-bold text-green-600">{{ r.totalPedidos }}</div>
+            <div class="text-gray-500 text-sm mt-1">Total Pedidos</div>
+          </div>
+          <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 text-center">
+            <div class="text-3xl font-bold text-red-600">{{ r.totalCancelados }}</div>
+            <div class="text-gray-500 text-sm mt-1">Cancelados</div>
+          </div>
+          <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 text-center">
+            <div class="text-3xl font-bold text-violet-600">{{ r.totalReservas }}</div>
+            <div class="text-gray-500 text-sm mt-1">Reservas</div>
+          </div>
+        </div>
+
+        <h3 class="text-base font-semibold text-gray-800 mb-3">Platos Más Vendidos</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm min-w-[400px]">
+            <thead><tr class="bg-gray-50"><th class="px-4 py-3 text-left font-semibold text-gray-600">#</th><th class="px-4 py-3 text-left font-semibold text-gray-600">Plato</th><th class="px-4 py-3 text-left font-semibold text-gray-600">Cantidad</th><th class="px-4 py-3 text-left font-semibold text-gray-600">Total</th></tr></thead>
+            <tbody>
+              @for (p of r.platosTop; track p.nombre; let i = $index) {
+                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                  <td class="px-4 py-3 font-semibold text-blue-600">{{ i + 1 }}</td>
+                  <td class="px-4 py-3 font-medium">{{ p.nombre }}</td>
+                  <td class="px-4 py-3">{{ p.cantidad }}</td>
+                  <td class="px-4 py-3 font-semibold text-green-600">{{ p.total | currency: 'USD' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="text-center text-gray-500 py-8">Seleccione un rango de fechas y genere el reporte</p>
+      }
+    </div>
+  }
+
+  @if (showCierreForm()) {
+    <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" (click)="closeCierreForm()">
+      <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-2xl" (click)="$event.stopPropagation()">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">Cierre de Caja</h2>
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Gastos del Día</label>
+          <input type="number" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" [(ngModel)]="gastosCierre" name="gastos" step="0.01" min="0" />
+        </div>
+        <div class="flex justify-end gap-2 pt-4 border-t border-gray-200">
+          <button class="bg-slate-500 hover:bg-slate-600 text-white px-4 py-2 rounded-lg text-sm transition-colors" (click)="closeCierreForm()">Cancelar</button>
+          <button class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm transition-colors" (click)="cerrarCaja()">Confirmar Cierre</button>
+        </div>
+      </div>
+    </div>
+  }
+</main>

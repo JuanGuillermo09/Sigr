@@ -1,0 +1,87 @@
+<app-navbar />
+
+<main class="flex-1 lg:ml-64 pt-16 lg:pt-8 p-4 lg:p-8 min-h-screen bg-gray-50">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-xl lg:text-2xl font-bold text-gray-900">Dashboard</h1>
+    <span class="text-gray-500 text-sm hidden sm:inline">{{ hoy | date: 'fullDate' }}</span>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white rounded-xl p-6 shadow-sm text-center">
+      <div class="text-3xl font-bold text-blue-600">{{ totalPedidos().length }}</div>
+      <div class="text-gray-500 text-sm mt-1">Total Pedidos</div>
+    </div>
+    <div class="bg-white rounded-xl p-6 shadow-sm text-center">
+      <div class="text-3xl font-bold text-amber-600">{{ pedidosPendientes }}</div>
+      <div class="text-gray-500 text-sm mt-1">Pendientes</div>
+    </div>
+    <div class="bg-white rounded-xl p-6 shadow-sm text-center">
+      <div class="text-3xl font-bold text-green-600">{{ ventaDelDia | currency: 'USD' }}</div>
+      <div class="text-gray-500 text-sm mt-1">Ventas Hoy</div>
+    </div>
+    <div class="bg-white rounded-xl p-6 shadow-sm text-center">
+      <div class="text-3xl font-bold text-violet-600">{{ reservasHoy }}</div>
+      <div class="text-gray-500 text-sm mt-1">Reservas Hoy</div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white rounded-xl p-6 shadow-sm">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-lg font-semibold text-gray-800">Pedidos Recientes</h2>
+        <a routerLink="/pedidos" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">Ver Todos</a>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead>
+            <tr class="bg-gray-50">
+              <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600">ID</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 hidden sm:table-cell">Mesa</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600">Total</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (pedido of pedidosRecientes; track pedido.id) {
+              <tr class="border-b border-gray-100 hover:bg-gray-50">
+                <td class="px-4 py-3 text-sm">#{{ pedido.id }}</td>
+                <td class="px-4 py-3 text-sm hidden sm:table-cell">{{ pedido.mesaNumero }}</td>
+                <td class="px-4 py-3 text-sm font-medium">{{ pedido.total | currency: 'USD' }}</td>
+                <td class="px-4 py-3"><span class="inline-block px-2 py-1 text-xs font-semibold rounded-full" [ngClass]="estadoBadge(pedido.estado)">{{ pedido.estado }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl p-6 shadow-sm">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-lg font-semibold text-gray-800">Reservas Recientes</h2>
+        <a routerLink="/reservas" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">Ver Todas</a>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead>
+            <tr class="bg-gray-50">
+              <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600">Cliente</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 hidden md:table-cell">Fecha</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 hidden md:table-cell">Hora</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (reserva of reservasRecientes; track reserva.id) {
+              <tr class="border-b border-gray-100 hover:bg-gray-50">
+                <td class="px-4 py-3 text-sm">{{ reserva.clienteNombre }}</td>
+                <td class="px-4 py-3 text-sm hidden md:table-cell">{{ reserva.fecha | date: 'dd/MM/yyyy' }}</td>
+                <td class="px-4 py-3 text-sm hidden md:table-cell">{{ reserva.hora }}</td>
+                <td class="px-4 py-3"><span class="inline-block px-2 py-1 text-xs font-semibold rounded-full" [ngClass]="estadoBadge(reserva.estado)">{{ reserva.estado }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>

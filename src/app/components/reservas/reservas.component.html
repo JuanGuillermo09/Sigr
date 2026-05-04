@@ -1,0 +1,124 @@
+<app-navbar />
+
+<main class="flex-1 lg:ml-64 pt-16 lg:pt-8 p-4 lg:p-8 min-h-screen bg-gray-50">
+  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-0 mb-6">
+    <h1 class="text-xl lg:text-2xl font-bold text-gray-900">Gestión de Reservas</h1>
+    <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition-colors w-full sm:w-auto" (click)="openForm()">+ Nueva Reserva</button>
+  </div>
+
+  <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center mb-6">
+    <div class="flex gap-2 flex-wrap">
+      <span class="text-sm font-medium text-gray-600 self-center">Estado:</span>
+      @for (estado of estados; track estado) {
+        <button class="px-3 py-1.5 border rounded-lg text-xs capitalize transition-all"
+          [class]="filterEstado() === estado ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'"
+          (click)="setFilter(estado)">
+          {{ estado }}
+        </button>
+      }
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-sm font-medium text-gray-600">Fecha:</span>
+      <input type="date" class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" [(ngModel)]="filterFecha" name="filterFecha" />
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm min-w-[800px]">
+        <thead>
+          <tr class="bg-gray-50">
+            <th class="px-4 py-3 text-left font-semibold text-gray-600">Cliente</th>
+            <th class="px-4 py-3 text-left font-semibold text-gray-600 hidden md:table-cell">Teléfono</th>
+            <th class="px-4 py-3 text-left font-semibold text-gray-600 hidden sm:table-cell">Fecha</th>
+            <th class="px-4 py-3 text-left font-semibold text-gray-600">Hora</th>
+            <th class="px-4 py-3 text-left font-semibold text-gray-600 hidden sm:table-cell">Personas</th>
+            <th class="px-4 py-3 text-left font-semibold text-gray-600 hidden md:table-cell">Mesa</th>
+            <th class="px-4 py-3 text-left font-semibold text-gray-600">Estado</th>
+            <th class="px-4 py-3 text-left font-semibold text-gray-600">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (reserva of reservasFiltradas; track reserva.id) {
+            <tr class="border-b border-gray-100 hover:bg-gray-50">
+              <td class="px-4 py-3">
+                <span class="font-medium text-gray-900">{{ reserva.clienteNombre }}</span>
+                <br /><span class="text-xs text-gray-400">{{ reserva.clienteEmail }}</span>
+              </td>
+              <td class="px-4 py-3 text-gray-600 hidden md:table-cell">{{ reserva.clienteTelefono }}</td>
+              <td class="px-4 py-3 hidden sm:table-cell">{{ reserva.fecha | date: 'dd/MM/yyyy' }}</td>
+              <td class="px-4 py-3 font-medium">{{ reserva.hora }}</td>
+              <td class="px-4 py-3 text-center hidden sm:table-cell">{{ reserva.cantidadPersonas }}</td>
+              <td class="px-4 py-3 text-center hidden md:table-cell">{{ reserva.mesaNumero }}</td>
+              <td class="px-4 py-3"><span class="inline-block px-2 py-1 text-xs font-semibold rounded-full" [ngClass]="estadoBadge(reserva.estado)">{{ reserva.estado }}</span></td>
+              <td class="px-4 py-3">
+                <div class="flex gap-1 flex-wrap">
+                  @if (reserva.estado === 'pendiente') {
+                    <button class="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs transition-colors" (click)="cambiarEstado(reserva.id, 'confirmada')">Confirmar</button>
+                    <button class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs transition-colors" (click)="cambiarEstado(reserva.id, 'cancelada')">Cancelar</button>
+                  } @else if (reserva.estado === 'confirmada') {
+                    <button class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded text-xs transition-colors" (click)="cambiarEstado(reserva.id, 'completada')">Completar</button>
+                  }
+                  <button class="bg-slate-500 hover:bg-slate-600 text-white px-2 py-1 rounded text-xs transition-colors" (click)="openForm(reserva)">Editar</button>
+                  <button class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs transition-colors" (click)="eliminarReserva(reserva.id)">Eliminar</button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="8" class="text-center py-8 text-gray-500">No hay reservas que mostrar</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if (showForm()) {
+    <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" (click)="closeForm()">
+      <div class="bg-white rounded-xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl" (click)="$event.stopPropagation()">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">{{ editingId() ? 'Editar' : 'Nueva' }} Reserva</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Nombre del Cliente</label>
+            <input class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" [(ngModel)]="reservaForm().clienteNombre" name="cNombre" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Teléfono</label>
+            <input class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" [(ngModel)]="reservaForm().clienteTelefono" name="cTel" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+            <input type="email" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" [(ngModel)]="reservaForm().clienteEmail" name="cEmail" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Fecha</label>
+            <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" [(ngModel)]="reservaForm().fecha" name="fecha" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Hora</label>
+            <select class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" [(ngModel)]="reservaForm().hora" name="hora">
+              @for (h of ['12:00', '12:30', '13:00', '13:30', '14:00', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30']; track h) {
+                <option [value]="h">{{ h }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Personas</label>
+            <input type="number" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" [(ngModel)]="reservaForm().cantidadPersonas" name="cPersonas" min="1" max="20" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Mesa</label>
+            <input type="number" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" [(ngModel)]="reservaForm().mesaNumero" name="mesa" min="1" max="20" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Observaciones</label>
+            <textarea class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" [(ngModel)]="reservaForm().observaciones" name="obs" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-gray-200">
+          <button class="bg-slate-500 hover:bg-slate-600 text-white px-4 py-2 rounded-lg text-sm transition-colors" (click)="closeForm()">Cancelar</button>
+          <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition-colors" (click)="saveReserva()">Guardar</button>
+        </div>
+      </div>
+    </div>
+  }
+</main>
