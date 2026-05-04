@@ -14,9 +14,9 @@
 | **Fecha de entrega** | 03/05/2026 |
 | **Versión** | 1.0.0 (Línea Base) |
 | **Herramienta de control de versiones** | Git |
-| **Repositorio oficial** | https://github.com/equipoX/sigr |
+| **Repositorio oficial** | https://github.com/JuanGuillermo09/Sigr.git|
 | **Rama principal estable** | main |
-| **Commit de línea base** | a93b4f1 |
+| **Commit de línea base** | e5e903e |
 
 ---
 
@@ -160,9 +160,9 @@ Componente → Servicio → Señales (signals) → Template (UI)
 | Elemento | Valor |
 |----------|-------|
 | **Herramienta** | Git |
-| **Repositorio** | https://github.com/equipoX/sigr |
+| **Repositorio** | https://github.com/JuanGuillermo09/Sigr.git|
 | **Rama principal** | main |
-| **Commits incluidos** | Desde el commit inicial hasta hash `a93b4f1` |
+| **Commits incluidos** | Desde el commit inicial hasta hash `e5e903e` |
 | **Versión** | 1.0.0 |
 | **Convención de versionado** | Semantic Versioning (SemVer) |
 
@@ -240,7 +240,7 @@ Componente → Servicio → Señales (signals) → Template (UI)
 
 ```bash
 # 1. Clonar el repositorio
-git clone https://github.com/equipoX/sigr.git
+git clone https://github.com/JuanGuillermo09/Sigr.git
 cd sigr
 
 # 2. Instalar dependencias
@@ -347,7 +347,7 @@ interface Reserva {
 | **Validado por** | Grupo de desarrollo |
 | **Responsable de aprobación** | Coordinador del equipo |
 | **Versión** | 1.0.0 |
-| **Commit hash** | a93b4f1 |
+| **Commit hash** | e5e903e |
 | **Estado** | ✅ Aprobada |
 
 ---
