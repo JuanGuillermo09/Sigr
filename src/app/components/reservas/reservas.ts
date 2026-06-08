@@ -1,7 +1,7 @@
 import { Component, inject, signal, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe, NgClass } from '@angular/common';
-import { NavbarComponent } from '../navbar/navbar.component';
+import { NavbarComponent } from '../navbar/navbar';
 import { ReservaService } from '../../services';
 import { Reserva, EstadoReserva } from '../../models';
 
@@ -9,7 +9,7 @@ import { Reserva, EstadoReserva } from '../../models';
   selector: 'app-reservas',
   standalone: true,
   imports: [FormsModule, DatePipe, NgClass, NavbarComponent],
-  templateUrl: './reservas.component.html',
+  templateUrl: './reservas.html',
   styles: [],
   encapsulation: ViewEncapsulation.None,
 })

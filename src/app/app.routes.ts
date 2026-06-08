@@ -1,17 +1,18 @@
 import { Routes } from '@angular/router';
-import { LoginComponent } from './components/login/login.component';
-import { DashboardComponent } from './components/dashboard/dashboard.component';
-import { MenuComponent } from './components/menu/menu.component';
-import { PedidosComponent } from './components/pedidos/pedidos.component';
-import { ReservasComponent } from './components/reservas/reservas.component';
-import { ReportesComponent } from './components/reportes/reportes.component';
-import { AdminComponent } from './components/admin/admin.component';
+import { LoginComponent } from './components/login/login';
+import { DashboardComponent } from './components/dashboard/dashboard';
+import { MenuComponent } from './components/menu/menu';
+import { PedidosComponent } from './components/pedidos/pedidos';
+import { ReservasComponent } from './components/reservas/reservas';
+import { ReportesComponent } from './components/reportes/reportes';
+import { AdminComponent } from './components/admin/admin';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
+  { path: '', redirectTo: '/login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
   {
-    path: '',
+    path: 'dashboard',
     component: DashboardComponent,
     canActivate: [authGuard],
   },
@@ -40,5 +41,5 @@ export const routes: Routes = [
     component: AdminComponent,
     canActivate: [authGuard],
   },
-  { path: '**', redirectTo: '', pathMatch: 'full' },
+  { path: '**', redirectTo: '/login', pathMatch: 'full' },
 ];

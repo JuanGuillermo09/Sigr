@@ -1,0 +1,192 @@
+<app-navbar />
+
+<main class="flex-1 lg:ml-64 pt-16 lg:pt-8 p-4 lg:p-8 min-h-screen bg-gray-50">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-xl lg:text-2xl font-bold text-gray-900">Gestión de Menú</h1>
+  </div>
+
+  <div class="flex border-b-2 border-gray-200 mb-6">
+    <button class="px-4 sm:px-6 py-3 text-sm font-medium transition-colors border-b-2 -mb-0.5"
+      [class]="activeTab() === 'platos' ? 'text-blue-600 border-blue-600 font-semibold' : 'text-gray-500 border-transparent hover:text-blue-600'"
+      (click)="setActiveTab('platos')">Platos</button>
+    <button class="px-4 sm:px-6 py-3 text-sm font-medium transition-colors border-b-2 -mb-0.5"
+      [class]="activeTab() === 'categorias' ? 'text-blue-600 border-blue-600 font-semibold' : 'text-gray-500 border-transparent hover:text-blue-600'"
+      (click)="setActiveTab('categorias')">Categorías</button>
+  </div>
+
+  @if (activeTab() === 'platos') {
+  <div class="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-0 mb-4">
+      <h2 class="text-base sm:text-lg font-semibold text-gray-800">Lista de Platos ({{ platos.length }})</h2>
+      <button
+        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition-colors w-full sm:w-auto"
+        (click)="openPlatoForm()">+ Nuevo Plato</button>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[600px]">
+        <thead>
+          <tr class="bg-gray-50">
+            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600">Nombre</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 hidden sm:table-cell">Categoría</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600">Precio</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 hidden md:table-cell">Tiempo</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 hidden sm:table-cell">Disponible</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (plato of platos; track plato.id) {
+          <tr class="border-b border-gray-100 hover:bg-gray-50">
+            <td class="px-4 py-3 text-sm font-medium">{{ plato.nombre }}</td>
+            <td class="px-4 py-3 text-sm text-gray-500 hidden sm:table-cell">{{ plato.categoriaNombre }}</td>
+            <td class="px-4 py-3 text-sm font-semibold text-green-600">{{ plato.precio | currency: 'USD' }}</td>
+            <td class="px-4 py-3 text-sm hidden md:table-cell">{{ plato.tiempoPreparacion }} min</td>
+            <td class="px-4 py-3 hidden sm:table-cell">
+              <span class="inline-block px-2 py-1 text-xs font-semibold rounded-full"
+                [class]="plato.disponible ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+                {{ plato.disponible ? 'Sí' : 'No' }}
+              </span>
+            </td>
+            <td class="px-4 py-3 flex gap-1">
+              <button
+                class="bg-slate-500 hover:bg-slate-600 text-white px-2 sm:px-3 py-1 rounded text-xs transition-colors"
+                (click)="openPlatoForm(plato)">Editar</button>
+              <button class="bg-red-500 hover:bg-red-600 text-white px-2 sm:px-3 py-1 rounded text-xs transition-colors"
+                (click)="deletePlato(plato.id)">Eliminar</button>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  } @else {
+  <div class="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-0 mb-4">
+      <h2 class="text-base sm:text-lg font-semibold text-gray-800">Categorías ({{ categorias.length }})</h2>
+      <button
+        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition-colors w-full sm:w-auto"
+        (click)="openCategoriaForm()">+ Nueva Categoría</button>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[500px]">
+        <thead>
+          <tr class="bg-gray-50">
+            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600">Nombre</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 hidden sm:table-cell">Descripción</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600">Activa</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cat of categorias; track cat.id) {
+          <tr class="border-b border-gray-100 hover:bg-gray-50">
+            <td class="px-4 py-3 text-sm font-medium">{{ cat.nombre }}</td>
+            <td class="px-4 py-3 text-sm text-gray-500 hidden sm:table-cell">{{ cat.descripcion }}</td>
+            <td class="px-4 py-3">
+              <span class="inline-block px-2 py-1 text-xs font-semibold rounded-full"
+                [class]="cat.activa ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+                {{ cat.activa ? 'Sí' : 'No' }}
+              </span>
+            </td>
+            <td class="px-4 py-3 flex gap-1">
+              <button
+                class="bg-slate-500 hover:bg-slate-600 text-white px-2 sm:px-3 py-1 rounded text-xs transition-colors"
+                (click)="openCategoriaForm(cat)">Editar</button>
+              <button class="bg-red-500 hover:bg-red-600 text-white px-2 sm:px-3 py-1 rounded text-xs transition-colors"
+                (click)="deleteCategoria(cat.id)">Eliminar</button>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  }
+
+  @if (showPlatoForm()) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" (click)="closeForms()">
+    <div class="bg-white rounded-xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl"
+      (click)="$event.stopPropagation()">
+      <h2 class="text-xl font-bold text-gray-900 mb-4">{{ editingId() ? 'Editar' : 'Nuevo' }} Plato</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="col-span-2">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+          <input
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            [(ngModel)]="platoForm().nombre" name="nombre" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Categoría</label>
+          <select
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            [(ngModel)]="platoForm().categoriaId" name="categoriaId">
+            @for (cat of categorias; track cat.id) { <option [value]="cat.id">{{ cat.nombre }}</option> }
+          </select>
+        </div>
+        <div class="col-span-2">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
+          <textarea
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            [(ngModel)]="platoForm().descripcion" name="descripcion" rows="2"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Precio</label>
+          <input type="number"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            [(ngModel)]="platoForm().precio" name="precio" step="0.01" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Tiempo Prep. (min)</label>
+          <input type="number"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            [(ngModel)]="platoForm().tiempoPreparacion" name="tiempo" />
+        </div>
+        <div class="col-span-2 flex items-center">
+          <input type="checkbox" class="mr-2" [(ngModel)]="platoForm().disponible" name="disponible" />
+          <label class="text-sm text-gray-700">Disponible</label>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-gray-200">
+        <button class="bg-slate-500 hover:bg-slate-600 text-white px-4 py-2 rounded-lg text-sm transition-colors"
+          (click)="closeForms()">Cancelar</button>
+        <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition-colors"
+          (click)="savePlato()">Guardar</button>
+      </div>
+    </div>
+  </div>
+  }
+
+  @if (showCategoriaForm()) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" (click)="closeForms()">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl"
+      (click)="$event.stopPropagation()">
+      <h2 class="text-xl font-bold text-gray-900 mb-4">{{ editingId() ? 'Editar' : 'Nueva' }} Categoría</h2>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+          <input
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            [(ngModel)]="categoriaForm().nombre" name="catNombre" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
+          <textarea
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            [(ngModel)]="categoriaForm().descripcion" name="catDesc" rows="2"></textarea>
+        </div>
+        <div class="flex items-center">
+          <input type="checkbox" class="mr-2" [(ngModel)]="categoriaForm().activa" name="catActiva" />
+          <label class="text-sm text-gray-700">Activa</label>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-gray-200">
+        <button class="bg-slate-500 hover:bg-slate-600 text-white px-4 py-2 rounded-lg text-sm transition-colors"
+          (click)="closeForms()">Cancelar</button>
+        <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition-colors"
+          (click)="saveCategoria()">Guardar</button>
+      </div>
+    </div>
+  </div>
+  }
+</main>

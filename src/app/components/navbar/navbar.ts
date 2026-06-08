@@ -1,17 +1,18 @@
 import { Component, inject, computed, signal, ViewEncapsulation } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../services';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
   imports: [RouterLink, RouterLinkActive],
-  templateUrl: './navbar.component.html',
+  templateUrl: './navbar.html',
   styles: [],
   encapsulation: ViewEncapsulation.None,
 })
 export class NavbarComponent {
   private authService = inject(AuthService);
+  private router = inject(Router);
   sidebarOpen = signal(false);
 
   user = this.authService.user;
@@ -22,7 +23,7 @@ export class NavbarComponent {
   menuItems = computed(() => {
     const role = this.userRole();
     const items = [
-      { path: '/', label: 'Dashboard', icon: '📊' },
+      { path: '/dashboard', label: 'Dashboard', icon: '📊' },
       { path: '/pedidos', label: 'Pedidos', icon: '📋' },
       { path: '/menu', label: 'Menú', icon: '🍽️' },
       { path: '/reservas', label: 'Reservas', icon: '📅' },
@@ -46,5 +47,6 @@ export class NavbarComponent {
 
   logout(): void {
     this.authService.logout();
+    this.router.navigate(['/login']);
   }
 }

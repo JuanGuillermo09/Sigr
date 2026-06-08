@@ -1,7 +1,7 @@
 import { Component, inject, signal, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CurrencyPipe } from '@angular/common';
-import { NavbarComponent } from '../navbar/navbar.component';
+import { NavbarComponent } from '../navbar/navbar';
 import { MenuService } from '../../services';
 import { Plato, Categoria } from '../../models';
 
@@ -9,7 +9,7 @@ import { Plato, Categoria } from '../../models';
   selector: 'app-menu',
   standalone: true,
   imports: [FormsModule, CurrencyPipe, NavbarComponent],
-  templateUrl: './menu.component.html',
+  templateUrl: './menu.html',
   styles: [],
   encapsulation: ViewEncapsulation.None,
 })

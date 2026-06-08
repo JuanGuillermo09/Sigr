@@ -35,7 +35,7 @@
         <a
           [routerLink]="item.path"
           routerLinkActive="bg-blue-600/40 text-white border-l-[3px] border-blue-500"
-          [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+          [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }"
           class="flex items-center px-6 py-3 text-slate-300 hover:bg-white/5 hover:text-slate-50 transition-all text-sm"
           (click)="closeSidebar()"
         >

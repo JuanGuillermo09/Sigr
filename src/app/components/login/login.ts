@@ -7,7 +7,7 @@ import { AuthService } from '../../services';
   selector: 'app-login',
   standalone: true,
   imports: [FormsModule],
-  templateUrl: './login.component.html',
+  templateUrl: './login.html',
   styles: [],
   encapsulation: ViewEncapsulation.None,
 })
@@ -27,7 +27,7 @@ export class LoginComponent {
 
     const success = this.authService.login(this.email.trim(), this.password);
     if (success) {
-      this.router.navigate(['/']);
+      this.router.navigate(['/dashboard']);
     } else {
       this.error = 'Credenciales incorrectas';
     }
@@ -44,6 +44,6 @@ export class LoginComponent {
     this.email = creds.email;
     this.password = creds.password;
     this.authService.login(creds.email, creds.password);
-    this.router.navigate(['/']);
+    this.router.navigate(['/dashboard']);
   }
 }

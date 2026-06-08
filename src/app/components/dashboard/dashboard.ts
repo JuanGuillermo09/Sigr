@@ -1,7 +1,7 @@
 import { Component, inject, ViewEncapsulation } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DatePipe, CurrencyPipe, NgClass } from '@angular/common';
-import { NavbarComponent } from '../navbar/navbar.component';
+import { NavbarComponent } from '../navbar/navbar';
 import { PedidoService } from '../../services';
 import { ReservaService } from '../../services';
 import { MenuService } from '../../services';
@@ -11,7 +11,7 @@ import { ReporteService } from '../../services';
   selector: 'app-dashboard',
   standalone: true,
   imports: [RouterLink, DatePipe, CurrencyPipe, NgClass, NavbarComponent],
-  templateUrl: './dashboard.component.html',
+  templateUrl: './dashboard.html',
   styles: [],
   encapsulation: ViewEncapsulation.None,
 })

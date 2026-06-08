@@ -1,7 +1,7 @@
 import { Component, inject, signal, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CurrencyPipe, NgClass } from '@angular/common';
-import { NavbarComponent } from '../navbar/navbar.component';
+import { NavbarComponent } from '../navbar/navbar';
 import { PedidoService } from '../../services';
 import { MenuService } from '../../services';
 import { AuthService } from '../../services';
@@ -11,7 +11,7 @@ import { Pedido, EstadoPedido, DetallePedido } from '../../models';
   selector: 'app-pedidos',
   standalone: true,
   imports: [FormsModule, CurrencyPipe, NgClass, NavbarComponent],
-  templateUrl: './pedidos.component.html',
+  templateUrl: './pedidos.html',
   styles: [],
   encapsulation: ViewEncapsulation.None,
 })

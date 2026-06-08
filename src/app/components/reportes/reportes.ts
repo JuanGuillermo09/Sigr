@@ -1,7 +1,7 @@
 import { Component, inject, signal, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { NavbarComponent } from '../navbar/navbar.component';
+import { NavbarComponent } from '../navbar/navbar';
 import { ReporteService } from '../../services';
 import { AuthService } from '../../services';
 import { ReporteResumen } from '../../models';
@@ -10,7 +10,7 @@ import { ReporteResumen } from '../../models';
   selector: 'app-reportes',
   standalone: true,
   imports: [FormsModule, CurrencyPipe, DatePipe, NavbarComponent],
-  templateUrl: './reportes.component.html',
+  templateUrl: './reportes.html',
   styles: [],
   encapsulation: ViewEncapsulation.None,
 })

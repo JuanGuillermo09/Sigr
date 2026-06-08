@@ -1,7 +1,7 @@
 import { Component, inject, signal, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe, TitleCasePipe, NgClass } from '@angular/common';
-import { NavbarComponent } from '../navbar/navbar.component';
+import { NavbarComponent } from '../navbar/navbar';
 import { AuthService } from '../../services';
 import { User, UserRole } from '../../models';
 
@@ -9,7 +9,7 @@ import { User, UserRole } from '../../models';
   selector: 'app-admin',
   standalone: true,
   imports: [FormsModule, DatePipe, TitleCasePipe, NgClass, NavbarComponent],
-  templateUrl: './admin.component.html',
+  templateUrl: './admin.html',
   styles: [],
   encapsulation: ViewEncapsulation.None,
 })
